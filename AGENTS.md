@@ -21,14 +21,34 @@ The official template has 391K projects and offers HA, backups and
 security patches. This template wins only while it is the only
 standalone PG19 on the marketplace.
 
+Naming (2026-11-30, Ahmed's call, same strategy as the n8n
+template): the marketplace title is exactly "PostgreSQL", the
+bare term that gates postgres searches (verified live: exactly
+"PostgreSQL" is #1 for a "postgres" search and #1-#4 for
+"postgresql"; no top-16 result is titled exactly "Postgres",
+so "Postgres" was tried and corrected the same day). The
+template ranks #1 for "postgresql" (was #15 as "PostgreSQL19",
+and #70 for "postgres"). The slug stays
+postgresql-19-pgvector. The PG19 + pgvector detail lives in
+the description ("PostgreSQL 19 with pgvector and TLS") and
+the overview body, not the title.
+
 ## Stack (pinned — do not bump majors casually)
 
-- PostgreSQL **19.0** + **pgvector 0.8.7**. Base is the official
+- PostgreSQL **19.0** + **pgvector 1.0.0**. Base is the official
   Docker Hub image, `postgres:19.0`, pinned by tag and amd64
   digest (sha256:3fb624f672a1cb628d0bdc0f533cffad31345421eedf16ab1f85ed1ea0d07d2e),
-  plus pgvector 0.8.7 from PGDG
-  (`postgresql-19-pgvector=0.8.7-2.pgdg13+1`, the trixie-pgdg
-  apt candidate, verified in the PGDG pool 2026-11-27).
+  plus pgvector 1.0.0 built from source, pinned by commit
+  (5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc). pgvector 1.0.0
+  shipped 2026-12-08 (renumbered from the expected 0.9.0);
+  PGDG had not packaged it yet, so the Dockerfile builds it
+  the way the pgvector project's own image does. Earlier
+  builds took pgvector 0.8.7 from PGDG
+  (`postgresql-19-pgvector=0.8.7-2.pgdg13+1`, verified
+  2026-11-27). The TLS wrapper sets
+  `ssl_groups='X25519MLKEM768:X25519:prime256v1:secp384r1'`
+  so TLS 1.3 offers post-quantum hybrid key exchange; the
+  image build fails if the server rejects the group list.
   Ahmed's call 2026-11-27, reversing the 2026-11-23 switch to
   the pgvector project's image: he prefers the official base
   image. The PostgreSQL and pgvector packages underneath are

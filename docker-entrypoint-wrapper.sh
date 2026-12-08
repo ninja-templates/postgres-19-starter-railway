@@ -14,6 +14,14 @@
 # is the same trade Railway's own SSL Postgres image makes.
 # Plain (unencrypted) connections still work, so turning this on
 # breaks no existing client.
+#
+# ssl_groups puts the post-quantum hybrid X25519MLKEM768
+# (IETF RFC 10024) first, so TLS 1.3 clients that support it
+# negotiate hybrid post-quantum key exchange; older clients
+# fall back to X25519. PostgreSQL's default group list omits
+# MLKEM, so without this line the capability sits unused even
+# though the base image's OpenSSL 3.5 supports it. The image
+# build fails if the server rejects the group list.
 set -e
 
 CERT_DIR="/var/lib/postgresql/certs"
@@ -38,6 +46,7 @@ if [ "$1" = "postgres" ] && [ "${PG_SSL:-on}" != "off" ]; then
         -c ssl=on \
         -c ssl_cert_file="${CERT_FILE}" \
         -c ssl_key_file="${KEY_FILE}" \
+        -c ssl_groups='X25519MLKEM768:X25519:prime256v1:secp384r1' \
         "$@"
     echo "pg19-template: starting PostgreSQL with TLS on (self-signed certificate)"
 fi

@@ -1,12 +1,14 @@
 # PostgreSQL 19 + pgvector — Railway Template
 
 PostgreSQL **19.0** with **builtin pgvector support for AI
-work**: pgvector 0.8.7 is included for AI workloads, vector
+work**: pgvector 1.0.0 is included for AI workloads, vector
 search, and embeddings, and the `vector` extension is created
 in your database at first start. Plain Postgres use is
 completely unaffected: if you never touch the vector
 extension, this is simply PostgreSQL 19 with TLS on by
-default. Ready to deploy on Railway. Single node, SCRAM
+default, including post-quantum hybrid key exchange
+(X25519MLKEM768) for TLS 1.3 clients that support it. Ready
+to deploy on Railway. Single node, SCRAM
 authentication, persistent volume.
 
 ## Why this exists
@@ -26,7 +28,11 @@ base for a template other people deploy, and one less install
 step to go wrong. On 27 November 2026 the base moved back
 to the official `postgres:19.0` image plus pgvector 0.8.7
 from PGDG, on Ahmed's call: he prefers the official base
-image. The template now deploys a prebuilt image,
+image. On 8 December 2026 pgvector 1.0.0 shipped; PGDG had
+not packaged it yet, so the image now builds pgvector 1.0.0
+from source (pinned by commit), the same way the pgvector
+project's own image builds it, and the TLS wrapper gained
+the X25519MLKEM768 post-quantum hybrid group. The template now deploys a prebuilt image,
 `ghcr.io/ninja-templates/postgres-19-pgvector:19.0`, built by
 GitHub Actions from this repo's Dockerfile. PostgreSQL 14 reached end of life on
 12 November 2026, so 19 is both the new-project default and
@@ -40,15 +46,15 @@ nothing about those.
 
 ## What you get
 
-- PostgreSQL 19.0 with pgvector 0.8.7, on the official
+- PostgreSQL 19.0 with pgvector 1.0.0, on the official
   `postgres:19.0` image (pinned by tag and digest in the
-  Dockerfile) plus pgvector 0.8.7 from PGDG, the PostgreSQL
-  project's own apt repository
+  Dockerfile) plus pgvector 1.0.0 built from source and
+  pinned by commit
 - Deploys from a prebuilt image,
   `ghcr.io/ninja-templates/postgres-19-pgvector:19.0`, built by
   GitHub Actions from this repo's Dockerfile; no build runs
   at deploy time
-- pgvector 0.8.7 installed for AI work (vector search,
+- pgvector 1.0.0 installed for AI work (vector search,
   embeddings), with `CREATE EXTENSION vector` already run in
   your application database. If you don't need vectors,
   ignore it: plain Postgres works exactly as usual
@@ -58,7 +64,11 @@ nothing about those.
   certificate on first start (kept on the volume, so it survives
   restarts, and valid for 3,650 days, so there is no renewal
   step) and accepts encrypted connections with
-  `sslmode=require`. Set `PG_SSL=off` to disable it. Plain
+  `sslmode=require`. TLS 1.3 key exchange offers the
+  post-quantum hybrid X25519MLKEM768 (IETF RFC 10024) first,
+  so clients that support it negotiate hybrid post-quantum
+  key exchange; older clients fall back to X25519. Set
+  `PG_SSL=off` to disable TLS. Plain
   connections keep working either way.
 - Optional first-boot dump import: point
   `POSTGRES_INIT_DUMP_URL` at a `.sql` or `.sql.gz` dump, or
