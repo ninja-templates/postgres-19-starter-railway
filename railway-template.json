@@ -1,9 +1,9 @@
 {
- "_note": "Transcription of the exact Railway Template Composer settings for the PostgreSQL 19 + pgvector template. Railway does NOT read this file automatically: enter these settings in the Template Composer when publishing, and check the published page against this file. The Postgres service uses the prebuilt image ghcr.io/ninja-templates/postgres-19-pgvector:19.0, built by GitHub Actions from this repo's Dockerfile (official postgres:19.0 + PGDG pgvector 0.8.7), digest-pinned in the Composer as below. The new official-image base was LIVE VERIFIED 2026-11-27: fresh deploy of the image on Railway (test project test-pg19-image, deleted after), PostgreSQL 19.0, pgvector 0.8.7, TLS 1.3 over sslmode=require, kNN order 1,3,2, restart re-probe identical. The template is the database alone. Scheduled backups are an optional add-on in services/backup in the same repo; they shipped inside the template until 2026-11-23, when Ahmed removed them to match the one-service shape of Railway's own Postgres template and to remove the deploy flow's cron confirmation stop.",
+ "_note": "Transcription of the exact Railway Template Composer settings for the PostgreSQL 19 + pgvector template. Railway does NOT read this file automatically: enter these settings in the Template Composer when publishing, and check the published page against this file. The Postgres service uses the prebuilt image ghcr.io/ninja-templates/postgres-19-pgvector:19.0, built by GitHub Actions from this repo's Dockerfile (official postgres:19.0 + pgvector 1.0.0 built from source), digest-pinned in the Composer as below. The 1.0.0 image was LIVE VERIFIED 2026-12-08: fresh deploy on Railway (test project test-pg19-100-20261208), PostgreSQL 19.0, pgvector extversion 1.0.0 pre-created, ssl_groups X25519MLKEM768:X25519:prime256v1:secp384r1, MLKEM-only TLS 1.3 handshake passed, kNN order 1,3,2, wrong password rejected, rows and extension persisted across restart, certificate reused from the volume. The earlier official-image base (pgvector 0.8.7 from PGDG) was live verified 2026-11-27 the same way. The template is the database alone. Scheduled backups are an optional add-on in services/backup in the same repo; they shipped inside the template until 2026-11-23, when Ahmed removed them to match the one-service shape of Railway's own Postgres template and to remove the deploy flow's cron confirmation stop.",
  "category": "Storage",
  "category_note": "Railway's category list has no 'Database' option (checked 2026-11-03); Storage is the closest available filing.",
- "description": "PostgreSQL 19 + pgvector with SSL on by default",
- "name": "PostgreSQL 19 + pgvector",
+ "description": "PostgreSQL 19 [Nov '26] (Postg/Postgr/Postgre/Postgres/Postgresq) pgvector",
+ "name": "PostgreSQL",
  "notIncluded": [
   "Point-in-time recovery (the optional backup add-on produces scheduled pg_dump archives; a restore lands at dump time, not at an arbitrary moment)",
   "Replication / high availability / automatic failover",
@@ -20,8 +20,8 @@
    "restartPolicy": "ON_FAILURE",
    "source": {
     "image": "ghcr.io/ninja-templates/postgres-19-pgvector:19.0",
-    "imageDigest": "sha256:20493d4e7a1d6074c36cf129060c6b0e48be5d7a69d4c57748124c1207217d7b",
-    "note": "Prebuilt image, built by GitHub Actions from this repo's Dockerfile (official postgres:19.0, digest pinned in the Dockerfile, + PGDG pgvector 0.8.7). First build 2026-11-27, digest verified live against the GHCR registry API. Live-verified on Railway 2026-11-27 (fresh deploy, TLS 1.3, pgvector, restart re-probe)."
+    "imageDigest": "sha256:6a4aecbad0834ef33510bffa72f6b17cf0d0da610285393942ab62e3b50e463d",
+    "note": "Prebuilt image, built by GitHub Actions from this repo's Dockerfile (official postgres:19.0, digest pinned in the Dockerfile, + pgvector 1.0.0 built from source at commit 5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc). Build of 2026-12-08 (Actions run 48064273870, commit 118ed78); previous digest sha256:20493d4e7a1d6074c36cf129060c6b0e48be5d7a69d4c57748124c1207217d7b (pgvector 0.8.7) kept here for rollback. Live-verified on Railway 2026-12-08 (fresh deploy, extversion 1.0.0, MLKEM TLS 1.3, kNN, restart persistence)."
    },
    "tcpProxy": {
     "applicationPort": 5432,

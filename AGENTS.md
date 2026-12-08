@@ -59,17 +59,29 @@ the overview body, not the title.
   not a repo build. First build 2026-11-27, image digest
   `sha256:20493d4e7a1d6074c36cf129060c6b0e48be5d7a69d4c57748124c1207217d7b`,
   pinned in the Composer the same day.
-  Bump rule: when pgvector 0.9.0 lands, bump the pgvector pin
-  in the Dockerfile, rebuild the image, retest live, then
-  update the template's image digest. A patch release (19.1)
-  is a bump of the base pin the same way.
-- The new official-image base was LIVE VERIFIED 2026-11-27:
-  fresh deploy of the prebuilt image on Railway (test project
-  test-pg19-image, deleted after) confirmed PostgreSQL 19.0,
-  pgvector 0.8.7, TLS 1.3 over sslmode=require, a kNN query
-  returning the correct ordering, and an identical re-probe
-  after a service restart. The template was switched to the
-  image in the Composer the same day.
+  Bump rule: when a pgvector or PostgreSQL patch lands, bump
+  the pin in the Dockerfile, rebuild the image, retest live,
+  then update the template's image digest. The 2026-12-08
+  bump took pgvector 0.8.7 (PGDG) to 1.0.0 (source build,
+  commit 5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc, because
+  PGDG had not packaged 1.0.0 yet) and added the
+  X25519MLKEM768 hybrid group to the TLS wrapper; new image
+  digest sha256:6a4aecbad0834ef33510bffa72f6b17cf0d0da610285393942ab62e3b50e463d
+  (Actions run 48064273870, commit 118ed78). Existing
+  databases need ALTER EXTENSION vector UPDATE after
+  redeploying to move the installed extension to 1.0.0.
+- The 1.0.0 image was LIVE VERIFIED 2026-12-08: fresh deploy
+  from the published page (project test-pg19-template-20261208)
+  confirmed PostgreSQL 19.0, pgvector 1.0.0 pre-created,
+  ssl_groups led by X25519MLKEM768 (an MLKEM-only TLS 1.3
+  handshake passed on the identical image in project
+  test-pg19-100-20261208; it had failed before the ssl_groups
+  fix the same day), kNN order 1, 3, 2, wrong password
+  rejected, and rows plus extension persisted across restart
+  with the certificate reused from the volume. The template
+  was switched to the image in the Composer the same day.
+  Earlier bases were live verified 2026-11-20, 2026-11-23 and
+  2026-11-27 (pgvector 0.8.7).
 - History: the template first shipped on 2026-11-20 with its own
   `debian:trixie-slim` + PGDG image, because the official image
   did not exist when PG19 went GA on 19 Nov 2026 (Ahmed's
